@@ -1,4 +1,4 @@
-const ONEMAP_API = "https://developers.onemap.sg/commonapi/search";
+const ONEMAP_API = "https://www.onemap.gov.sg/api/common/elastic/search";
 
 export interface OneMapResult {
   SEARCHVAL: string;
@@ -27,14 +27,22 @@ export async function searchAddress(query: string): Promise<OneMapResult[]> {
     const response = await fetch(
       `${ONEMAP_API}?searchVal=${encodeURIComponent(
         query
-      )}&returnGeom=Y&getAddrDetails=Y`
+      )}&returnGeom=Y&getAddrDetails=Y`,
+      {
+        headers: {
+          'Authorization': `Bearer ${import.meta.env.VITE_ONEMAP_API_TOKEN}`,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        }
+      }
     );
 
     if (!response.ok) {
-      throw new Error("Network response was not ok");
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
 
     const data: OneMapResponse = await response.json();
+    console.log("OneMap API Response:", data);
     return data.results;
   } catch (error) {
     console.error("Error fetching addresses:", error);

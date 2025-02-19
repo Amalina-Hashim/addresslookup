@@ -11,12 +11,15 @@ interface AddressSearchProps {
 export function AddressSearch({ onSelect }: AddressSearchProps) {
   const [search, setSearch] = useState("");
 
-  const { data: addresses, isLoading } = useQuery({
+  const { data: addresses = [], isLoading, error } = useQuery({
     queryKey: ["/api/address/search", search],
     queryFn: async () => {
       if (!search || search.length < 2) return [];
       const res = await fetch(`/api/address/search?q=${encodeURIComponent(search)}`);
-      if (!res.ok) throw new Error("Failed to fetch addresses");
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.message || "Failed to fetch addresses");
+      }
       return res.json();
     },
     enabled: search.length >= 2,
@@ -28,7 +31,7 @@ export function AddressSearch({ onSelect }: AddressSearchProps) {
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-        placeholder="Search address..."
+        placeholder="Type to search address..."
       />
 
       {isLoading && (
@@ -37,23 +40,35 @@ export function AddressSearch({ onSelect }: AddressSearchProps) {
         </div>
       )}
 
+      {error && (
+        <div className="p-4 text-center text-red-500 text-sm">
+          Failed to load addresses. Please try again.
+        </div>
+      )}
+
       {addresses && addresses.length > 0 && (
         <CommandGroup>
-          {addresses.map((address: OneMapResult) => (
+          {addresses.map((address: OneMapResult, index: number) => (
             <CommandItem
-              key={address.ADDRESS}
+              key={`${address.ADDRESS}-${index}`}
               onSelect={() => onSelect(address)}
-              className="cursor-pointer"
+              className="cursor-pointer hover:bg-gray-100"
             >
-              <div>
-                <div className="font-medium">{address.BUILDING}</div>
+              <div className="py-2">
+                <div className="font-medium">{address.BUILDING || address.ADDRESS}</div>
                 <div className="text-sm text-muted-foreground">
-                  {address.BLK_NO} {address.ROAD_NAME}
+                  {address.BLK_NO} {address.ROAD_NAME} {address.POSTAL && `(${address.POSTAL})`}
                 </div>
               </div>
             </CommandItem>
           ))}
         </CommandGroup>
+      )}
+
+      {search.length >= 2 && addresses.length === 0 && !isLoading && !error && (
+        <div className="p-4 text-center text-sm text-muted-foreground">
+          No addresses found
+        </div>
       )}
     </Command>
   );

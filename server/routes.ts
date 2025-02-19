@@ -1,6 +1,28 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { searchAddress } from "@/lib/oneMap";
+
+const ONEMAP_API = "https://www.onemap.gov.sg/api/common/elastic/search";
+
+async function searchAddress(query: string) {
+  const response = await fetch(
+    `${ONEMAP_API}?searchVal=${encodeURIComponent(
+      query
+    )}&returnGeom=Y&getAddrDetails=Y`,
+    {
+      headers: {
+        'Authorization': `Bearer ${process.env.ONEMAP_API_TOKEN}`,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      }
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`OneMap API error: ${response.status}`);
+  }
+
+  return response.json();
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/address/search", async (req, res) => {
@@ -13,6 +35,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const results = await searchAddress(query);
       res.json(results);
     } catch (error) {
+      console.error("Search error:", error);
       res.status(500).json({ error: "Failed to search addresses" });
     }
   });
