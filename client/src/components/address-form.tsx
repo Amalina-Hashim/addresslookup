@@ -24,7 +24,11 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
-export function AddressForm() {
+interface AddressFormProps {
+  onSave?: (address: FormData) => void;
+}
+
+export function AddressForm({ onSave }: AddressFormProps) {
   const { toast } = useToast();
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -40,7 +44,10 @@ export function AddressForm() {
       title: "Address submitted",
       description: "Your address has been saved successfully",
     });
-    console.log(data);
+    if (onSave) {
+      onSave(data);
+    }
+    form.reset();
   };
 
   const handleAddressSelect = (address: OneMapResult) => {
