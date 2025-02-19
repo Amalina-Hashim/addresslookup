@@ -15,7 +15,7 @@ export default function HomePage() {
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
 
   const handleAddressSave = (address: SavedAddress) => {
-    setSavedAddresses([...savedAddresses, address]);
+    setSavedAddresses((prev) => [...prev, address]);
   };
 
   const getCategoryIcon = (category: string) => {
