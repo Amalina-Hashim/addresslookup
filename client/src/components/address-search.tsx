@@ -15,15 +15,23 @@ export function AddressSearch({ onSelect }: AddressSearchProps) {
     queryKey: ["/api/address/search", search],
     queryFn: async () => {
       if (!search || search.length < 2) return [];
+      console.log("Fetching addresses for query:", search);
       const res = await fetch(`/api/address/search?q=${encodeURIComponent(search)}`);
+
       if (!res.ok) {
         const error = await res.json();
+        console.error("Failed to fetch addresses:", error);
         throw new Error(error.message || "Failed to fetch addresses");
       }
-      return res.json();
+
+      const data = await res.json();
+      console.log("Address search results:", data);
+      return data || [];
     },
     enabled: search.length >= 2,
   });
+
+  console.log("Current search state:", { search, addresses, isLoading, error });
 
   return (
     <Command className="rounded-lg border shadow-md">
