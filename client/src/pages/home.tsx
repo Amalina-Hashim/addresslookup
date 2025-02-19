@@ -2,19 +2,31 @@ import { useState } from "react";
 import { AddressForm } from "@/components/address-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MapPin } from "lucide-react";
+import { HomeIcon, Briefcase, MapPin } from "lucide-react";
 
 interface SavedAddress {
   addressLine1: string;
   addressLine2: string;
   postalCode: string;
+  category: "HOME" | "WORK" | "OTHER";
 }
 
-export default function Home() {
+export default function HomePage() {
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
 
   const handleAddressSave = (address: SavedAddress) => {
     setSavedAddresses([...savedAddresses, address]);
+  };
+
+  const getCategoryIcon = (category: string) => {
+    switch (category) {
+      case "HOME":
+        return <HomeIcon className="h-5 w-5 text-blue-500" />;
+      case "WORK":
+        return <Briefcase className="h-5 w-5 text-green-500" />;
+      default:
+        return <MapPin className="h-5 w-5 text-gray-500" />;
+    }
   };
 
   return (
@@ -35,9 +47,16 @@ export default function Home() {
                       key={index}
                       className="flex items-start space-x-4 p-4 rounded-lg border bg-white"
                     >
-                      <MapPin className="h-5 w-5 text-gray-500 mt-1" />
-                      <div>
-                        <p className="font-medium">{address.addressLine1}</p>
+                      <div className="flex-shrink-0">
+                        {getCategoryIcon(address.category)}
+                      </div>
+                      <div className="flex-grow">
+                        <div className="flex items-center gap-2">
+                          <p className="font-medium">{address.addressLine1}</p>
+                          <span className="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-600">
+                            {address.category}
+                          </span>
+                        </div>
                         {address.addressLine2 && (
                           <p className="text-sm text-gray-600">{address.addressLine2}</p>
                         )}
