@@ -63,7 +63,7 @@ app.use((req, res, next) => {
 
   // Get port from environment variable or use 5000 as default
   const PORT = process.env.PORT || 5000;
-  server.listen(PORT, "0.0.0.0", () => {
+  server.listen(PORT, () => {
     log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
   });
 })();
